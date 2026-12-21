@@ -5,24 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
   <title>Youmans Home Treadmill — Precor P82</title>
   <style>
-    :root {
-      --bg: #0a0d12;
-      --surface: rgba(12, 16, 23, 0.68);
-      --surface-strong: rgba(18, 24, 34, 0.85);
-      --border: rgba(255, 255, 255, 0.16);
-      --text: #f5f7fa;
-      --muted: rgba(245, 247, 250, 0.72);
-      --accent: #38bdf8;
-      --accent-hover: #7dd3fc;
-      --quick: #22c55e;
-      --quick-dark: #16a34a;
-    }
-
     * {
       box-sizing: border-box;
+      -webkit-box-sizing: border-box;
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
       user-select: none;
     }
 
@@ -30,116 +19,136 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #0a0d12;
+      color: #f5f7fa;
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
     }
 
     /* Full-bleed background slideshow */
     #slideshow {
       position: fixed;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       z-index: 0;
-      background: radial-gradient(circle at 20% 20%, #1e293b 0%, #0a0d12 75%);
+      background-color: #0a0d12;
+      background-image: -webkit-radial-gradient(20% 20%, circle, #1e293b 0%, #0a0d12 75%);
+      background-image: radial-gradient(circle at 20% 20%, #1e293b 0%, #0a0d12 75%);
     }
 
     .slide {
       position: absolute;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       background-size: cover;
-      background-position: center;
+      background-position: center center;
       background-repeat: no-repeat;
       opacity: 0;
+      -webkit-transition: opacity 1.5s ease-in-out;
+      transition: opacity 1.5s ease-in-out;
+      -webkit-transform: scale(1.0);
       transform: scale(1.0);
-      transition: opacity 1.8s ease-in-out;
-      will-change: opacity, transform;
     }
 
     .slide.active {
       opacity: 1;
+      -webkit-animation: kenburns 14s ease-out forwards;
       animation: kenburns 14s ease-out forwards;
     }
 
-    @keyframes kenburns {
-      0%   { transform: scale(1.0) translate3d(0, 0, 0); }
-      100% { transform: scale(1.07) translate3d(-1%, -0.5%, 0); }
+    @-webkit-keyframes kenburns {
+      0%   { -webkit-transform: scale(1.0); }
+      100% { -webkit-transform: scale(1.06); }
     }
 
-    /* Subtle dark vignette for legibility */
+    @keyframes kenburns {
+      0%   { transform: scale(1.0); }
+      100% { transform: scale(1.06); }
+    }
+
+    /* Subtle dark gradient scrim for legibility */
     .scrim {
       position: fixed;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
       z-index: 1;
       pointer-events: none;
-      background:
-        linear-gradient(to bottom, rgba(8, 11, 16, 0.55) 0%, rgba(8, 11, 16, 0.08) 28%, rgba(8, 11, 16, 0.12) 64%, rgba(8, 11, 16, 0.78) 100%);
+      background: -webkit-linear-gradient(top, rgba(8, 11, 16, 0.58) 0%, rgba(8, 11, 16, 0.08) 28%, rgba(8, 11, 16, 0.14) 64%, rgba(8, 11, 16, 0.80) 100%);
+      background: linear-gradient(to bottom, rgba(8, 11, 16, 0.58) 0%, rgba(8, 11, 16, 0.08) 28%, rgba(8, 11, 16, 0.14) 64%, rgba(8, 11, 16, 0.80) 100%);
     }
 
-    /* Top bar: Clock + Weather */
+    /* Top bar: Clock (left) + Weather (right) */
     .topbar {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
       z-index: 2;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
       padding: 28px 36px;
     }
 
     .clock-block {
-      display: flex;
-      flex-direction: column;
-      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
+      float: left;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.72);
     }
 
     #time {
-      font-size: 3.8rem;
+      font-size: 62px;
       font-weight: 700;
-      letter-spacing: -0.02em;
+      letter-spacing: -1px;
       line-height: 1;
+      color: #f5f7fa;
     }
 
     #date {
       margin-top: 6px;
-      font-size: 1.25rem;
+      font-size: 20px;
       font-weight: 500;
-      color: var(--muted);
+      color: rgba(245, 247, 250, 0.78);
     }
 
     .weather-pill {
-      display: flex;
-      align-items: center;
-      gap: 14px;
+      float: right;
       padding: 12px 22px;
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background-color: rgba(12, 16, 23, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       border-radius: 999px;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
       box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
     }
 
     #weather-temp {
-      font-size: 1.85rem;
+      display: inline-block;
+      vertical-align: middle;
+      font-size: 30px;
       font-weight: 700;
+      color: #f5f7fa;
+      margin-right: 14px;
     }
 
     .weather-meta {
-      display: flex;
-      flex-direction: column;
+      display: inline-block;
+      vertical-align: middle;
       line-height: 1.2;
     }
 
     #weather-desc {
-      font-size: 1.05rem;
+      font-size: 17px;
       font-weight: 600;
+      color: #f5f7fa;
     }
 
     .weather-loc {
-      font-size: 0.85rem;
-      color: var(--muted);
+      font-size: 13px;
+      color: rgba(245, 247, 250, 0.72);
+    }
+
+    .clearfix {
+      clear: both;
     }
 
     /* Quote overlay above bottom dock */
@@ -157,90 +166,95 @@
       display: inline-block;
       max-width: 960px;
       padding: 10px 22px;
-      font-size: 1.35rem;
+      font-size: 22px;
       font-weight: 500;
       font-style: italic;
       color: rgba(255, 255, 255, 0.94);
-      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+      -webkit-transition: opacity 0.8s ease;
       transition: opacity 0.8s ease;
     }
 
-    /* Bottom minimalist touch dock */
+    /* Bottom minimalist touch dock (no flex gap for older WebViews) */
     .dock {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
       z-index: 3;
-      padding: 22px 36px 28px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 22px;
+      padding: 22px 36px 32px 36px;
+      text-align: center;
+      background: -webkit-linear-gradient(bottom, rgba(8, 11, 16, 0.88) 0%, rgba(8, 11, 16, 0.0) 100%);
       background: linear-gradient(to top, rgba(8, 11, 16, 0.88) 0%, rgba(8, 11, 16, 0.0) 100%);
     }
 
     .btn {
-      flex: 1;
-      max-width: 340px;
-      height: 92px;
+      display: inline-block;
+      width: 29%;
+      max-width: 320px;
+      height: 88px;
+      line-height: 84px;
+      margin: 0 11px;
       border-radius: 18px;
-      border: 1px solid var(--border);
-      background: var(--surface-strong);
-      color: var(--text);
-      font-size: 1.45rem;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background-color: rgba(18, 24, 34, 0.88);
+      color: #f5f7fa;
+      font-size: 23px;
       font-weight: 700;
-      letter-spacing: 0.06em;
+      letter-spacing: 1.4px;
       text-transform: uppercase;
+      text-align: center;
       cursor: pointer;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      vertical-align: middle;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-      transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
+      -webkit-appearance: none;
+      appearance: none;
     }
 
     .btn:active {
+      -webkit-transform: scale(0.97);
       transform: scale(0.97);
+      background-color: rgba(34, 44, 60, 0.95);
     }
 
     .btn-quick {
-      background: linear-gradient(135deg, var(--quick) 0%, var(--quick-dark) 100%);
+      background-color: #22c55e;
+      background-image: -webkit-linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+      background-image: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
       border-color: rgba(255, 255, 255, 0.35);
       color: #ffffff;
     }
 
-    .btn-secondary:hover {
-      border-color: rgba(255, 255, 255, 0.38);
-      background: rgba(28, 36, 50, 0.9);
+    .btn-quick:active {
+      background-color: #16a34a;
+      background-image: none;
     }
 
-    /* Simulated bridge toast */
+    /* Simulated bridge toast (only used in desktop browser) */
     #toast {
       position: fixed;
       top: 120px;
       left: 50%;
-      transform: translateX(-50%) translateY(-16px);
+      width: 520px;
+      margin-left: -260px;
       z-index: 10;
-      padding: 14px 26px;
+      padding: 14px 24px;
       border-radius: 12px;
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid var(--accent);
-      color: var(--text);
-      font-size: 1.1rem;
+      background-color: rgba(15, 23, 42, 0.94);
+      border: 1px solid #38bdf8;
+      color: #f5f7fa;
+      font-size: 18px;
       font-weight: 600;
+      text-align: center;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.25s ease, transform 0.25s ease;
+      -webkit-transition: opacity 0.25s ease;
+      transition: opacity 0.25s ease;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
     }
 
     #toast.show {
       opacity: 1;
-      transform: translateX(-50%) translateY(0);
     }
 
     /* Subtle feed status indicator */
@@ -249,9 +263,9 @@
       bottom: 8px;
       right: 16px;
       z-index: 4;
-      font-size: 0.72rem;
-      color: rgba(255, 255, 255, 0.38);
-      letter-spacing: 0.03em;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.42);
+      letter-spacing: 0.4px;
     }
   </style>
 </head>
@@ -259,243 +273,283 @@
   <div id="slideshow"></div>
   <div class="scrim"></div>
 
-  <header class="topbar">
-    <div class="clock-block">
+  <div class="topbar">
+    <div class="clock-block" id="clockBlock">
       <div id="time">--:--</div>
-      <div id="date">Loading date…</div>
+      <div id="date">Loading date...</div>
     </div>
 
     <div class="weather-pill" aria-label="Cumming, Iowa weather">
-      <div id="weather-temp">--°</div>
+      <div id="weather-temp">--&deg;</div>
       <div class="weather-meta">
-        <div id="weather-desc">Loading…</div>
+        <div id="weather-desc">Loading...</div>
         <div class="weather-loc">Cumming, IA</div>
       </div>
     </div>
-  </header>
+    <div class="clearfix"></div>
+  </div>
 
   <div class="quote-wrap">
     <div id="quote"></div>
   </div>
 
-  <nav class="dock" aria-label="Treadmill Controls">
-    <button class="btn btn-secondary" onclick="triggerAction('WORKOUTS')">Workouts</button>
-    <button class="btn btn-quick" onclick="triggerAction('QUICKSTART')">QuickStart</button>
-    <button class="btn btn-secondary" onclick="triggerAction('SIGN IN')">Sign In</button>
-  </nav>
+  <div class="dock" aria-label="Treadmill Controls">
+    <button type="button" class="btn" onclick="triggerAction('WORKOUTS')">Workouts</button>
+    <button type="button" class="btn btn-quick" onclick="triggerAction('QUICKSTART')">QuickStart</button>
+    <button type="button" class="btn" onclick="triggerAction('SIGN IN')">Sign In</button>
+  </div>
 
   <div id="toast" role="status" aria-live="polite"></div>
-  <div id="status">Syncing Drive…</div>
+  <div id="status">Syncing Drive...</div>
 
   <script>
-    const DRIVE_FEED_URL = 'https://script.google.com/macros/s/AKfycbxrHT8vSdM_YrsMU6kZ1JQ3nuhA2pTLdiXW5UcMP-IyA1dCz08LoAKSrCEWiHKm9Lipuw/exec';
-    const SLIDE_INTERVAL_MS  = 10000;          // 10 seconds per slide
-    const DRIVE_REFRESH_MS   = 1 * 60 * 1000;  // Re-check Drive folder every 1 minute
-    const WEATHER_REFRESH_MS = 15 * 60 * 1000;
+    (function () {
+      var DRIVE_FEED_URL     = 'https://script.google.com/macros/s/AKfycbxrHT8vSdM_YrsMU6kZ1JQ3nuhA2pTLdiXW5UcMP-IyA1dCz08LoAKSrCEWiHKm9Lipuw/exec';
+      var SLIDE_INTERVAL_MS  = 10000;          // 10 seconds per slide
+      var DRIVE_REFRESH_MS   = 1 * 60 * 1000;  // Re-check Drive folder every 1 minute
+      var WEATHER_REFRESH_MS = 15 * 60 * 1000; // Re-check weather every 15 minutes
 
-    // Cumming, IA coordinates for Open-Meteo (free, no API key)
-    const LAT = 41.4828;
-    const LON = -93.7602;
+      // Cumming, IA coordinates for Open-Meteo (free, no API key)
+      var LAT = 41.4828;
+      var LON = -93.7602;
 
-    // Empty until Drive quotes load so no hardcoded quote flashes on startup
-    let quotes = [];
+      // Empty until Drive quotes load so no hardcoded quote flashes on startup
+      var quotes = [];
 
-    const WEATHER_CODES = {
-      0: 'Clear',
-      1: 'Mostly Clear',
-      2: 'Partly Cloudy',
-      3: 'Overcast',
-      45: 'Fog',
-      48: 'Rime Fog',
-      51: 'Light Drizzle',
-      53: 'Drizzle',
-      55: 'Heavy Drizzle',
-      61: 'Light Rain',
-      63: 'Rain',
-      65: 'Heavy Rain',
-      71: 'Light Snow',
-      73: 'Snow',
-      75: 'Heavy Snow',
-      77: 'Snow Grains',
-      80: 'Showers',
-      81: 'Rain Showers',
-      82: 'Heavy Showers',
-      85: 'Snow Showers',
-      86: 'Heavy Snow Showers',
-      95: 'Thunderstorm',
-      96: 'Thunderstorm & Hail',
-      99: 'Severe Thunderstorm'
-    };
+      var WEATHER_CODES = {
+        0: 'Clear',
+        1: 'Mostly Clear',
+        2: 'Partly Cloudy',
+        3: 'Overcast',
+        45: 'Fog',
+        48: 'Rime Fog',
+        51: 'Light Drizzle',
+        53: 'Drizzle',
+        55: 'Heavy Drizzle',
+        61: 'Light Rain',
+        63: 'Rain',
+        65: 'Heavy Rain',
+        71: 'Light Snow',
+        73: 'Snow',
+        75: 'Heavy Snow',
+        77: 'Snow Grains',
+        80: 'Showers',
+        81: 'Rain Showers',
+        82: 'Heavy Showers',
+        85: 'Snow Showers',
+        86: 'Heavy Snow Showers',
+        95: 'Thunderstorm',
+        96: 'Thunderstorm & Hail',
+        99: 'Severe Thunderstorm'
+      };
 
-    // ----- Clock & Date -----
-    function updateClock() {
-      const now = new Date();
-      document.getElementById('time').textContent = now.toLocaleTimeString('en-US', {
-        hour: 'numeric',
-        minute: '2-digit'
-      });
-      document.getElementById('date').textContent = now.toLocaleDateString('en-US', {
-        weekday: 'long',
-        month: 'long',
-        day: 'numeric'
-      });
-    }
-    updateClock();
-    setInterval(updateClock, 1000);
+      var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
-    // ----- Weather (Open-Meteo) -----
-    async function updateWeather() {
-      try {
-        const url = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,weather_code&temperature_unit=fahrenheit&timezone=America%2FChicago`;
-        const res = await fetch(url, { cache: 'no-store' });
-        const data = await res.json();
-        const temp = Math.round(data.current.temperature_2m);
-        const code = data.current.weather_code;
-        document.getElementById('weather-temp').textContent = `${temp}°`;
-        document.getElementById('weather-desc').textContent = WEATHER_CODES[code] || 'Current';
-      } catch (e) {
-        document.getElementById('weather-desc').textContent = 'Offline';
+      // ----- Clock & Date (ES5-safe formatting) -----
+      function updateClock() {
+        var now = new Date();
+        var hours = now.getHours();
+        var minutes = now.getMinutes();
+        var ampm = hours >= 12 ? 'PM' : 'AM';
+        hours = hours % 12;
+        if (hours === 0) hours = 12;
+        var minStr = minutes < 10 ? '0' + minutes : '' + minutes;
+
+        document.getElementById('time').textContent = hours + ':' + minStr + ' ' + ampm;
+        document.getElementById('date').textContent = DAYS[now.getDay()] + ', ' + MONTHS[now.getMonth()] + ' ' + now.getDate();
       }
-    }
-    updateWeather();
-    setInterval(updateWeather, WEATHER_REFRESH_MS);
+      updateClock();
+      setInterval(updateClock, 1000);
 
-    // ----- Rotating Quotes -----
-    let quoteIndex = 0;
-    const quoteEl = document.getElementById('quote');
-    function showQuote() {
-      if (quotes.length === 0) return;
-      quoteEl.style.opacity = 0;
-      setTimeout(() => {
-        quoteEl.textContent = quotes[quoteIndex % quotes.length];
-        quoteEl.style.opacity = 1;
-        quoteIndex++;
-      }, 450);
-    }
-    showQuote();
-    setInterval(showQuote, 20000);
-
-    // ----- Dynamic Google Drive Slideshow & Quotes -----
-    let slideUrls = [];
-    let currentSlide = 0;
-    let slideTimer = null;
-    const slideshowEl = document.getElementById('slideshow');
-    const statusEl = document.getElementById('status');
-
-    function renderSlides() {
-      slideshowEl.innerHTML = '';
-      if (slideUrls.length === 0) return;
-
-      slideUrls.forEach((url, idx) => {
-        const div = document.createElement('div');
-        div.className = idx === 0 ? 'slide active' : 'slide';
-        div.style.backgroundImage = `url("${url}")`;
-        slideshowEl.appendChild(div);
-      });
-
-      currentSlide = 0;
-      if (slideTimer) clearInterval(slideTimer);
-      if (slideUrls.length > 1) {
-        slideTimer = setInterval(nextSlide, SLIDE_INTERVAL_MS);
+      // Tap clock to force a manual reload on the P82 console
+      var clockEl = document.getElementById('clockBlock');
+      if (clockEl) {
+        clockEl.onclick = function () {
+          window.location.reload(true);
+        };
       }
-    }
 
-    function nextSlide() {
-      const nodes = slideshowEl.querySelectorAll('.slide');
-      if (nodes.length < 2) return;
-      nodes[currentSlide].classList.remove('active');
-      currentSlide = (currentSlide + 1) % nodes.length;
-      void nodes[currentSlide].offsetWidth;
-      nodes[currentSlide].classList.add('active');
-    }
+      // ----- Weather (Open-Meteo via XMLHttpRequest) -----
+      function updateWeather() {
+        var xhr = new XMLHttpRequest();
+        var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + LAT +
+                  '&longitude=' + LON +
+                  '&current=temperature_2m,weather_code&temperature_unit=fahrenheit&timezone=America%2FChicago&t=' +
+                  new Date().getTime();
+        xhr.open('GET', url, true);
+        xhr.onreadystatechange = function () {
+          if (xhr.readyState === 4) {
+            if (xhr.status >= 200 && xhr.status < 300) {
+              try {
+                var data = JSON.parse(xhr.responseText);
+                var temp = Math.round(data.current.temperature_2m);
+                var code = data.current.weather_code;
+                document.getElementById('weather-temp').innerHTML = temp + '&deg;';
+                document.getElementById('weather-desc').textContent = WEATHER_CODES[code] || 'Current';
+              } catch (e) {
+                document.getElementById('weather-desc').textContent = 'Offline';
+              }
+            } else {
+              document.getElementById('weather-desc').textContent = 'Offline';
+            }
+          }
+        };
+        xhr.send();
+      }
+      updateWeather();
+      setInterval(updateWeather, WEATHER_REFRESH_MS);
 
-    async function loadDriveContent() {
-      try {
-        const res = await fetch(`${DRIVE_FEED_URL}?t=${Date.now()}`, { cache: 'no-store' });
-        const data = await res.json();
-        const incomingImages = (data.images || []).map(img => img.url).filter(Boolean);
+      // ----- Rotating Quotes -----
+      var quoteIndex = 0;
+      var quoteEl = document.getElementById('quote');
+      function showQuote() {
+        if (quotes.length === 0) return;
+        quoteEl.style.opacity = '0';
+        setTimeout(function () {
+          quoteEl.textContent = quotes[quoteIndex % quotes.length];
+          quoteEl.style.opacity = '1';
+          quoteIndex++;
+        }, 450);
+      }
+      setInterval(showQuote, 20000);
 
-        const changed =
-          incomingImages.length !== slideUrls.length ||
-          incomingImages.some((u, i) => u !== slideUrls[i]);
+      // ----- Dynamic Google Drive Slideshow & Quotes -----
+      var slideUrls = [];
+      var currentSlide = 0;
+      var slideTimer = null;
+      var slideshowEl = document.getElementById('slideshow');
+      var statusEl = document.getElementById('status');
 
-        if (incomingImages.length > 0 && changed) {
-          slideUrls = incomingImages;
-          renderSlides();
+      function renderSlides() {
+        slideshowEl.innerHTML = '';
+        if (slideUrls.length === 0) return;
+
+        for (var i = 0; i < slideUrls.length; i++) {
+          var div = document.createElement('div');
+          div.className = (i === 0) ? 'slide active' : 'slide';
+          div.style.backgroundImage = 'url("' + slideUrls[i] + '")';
+          slideshowEl.appendChild(div);
         }
 
-        const incomingQuotes = Array.isArray(data.quotes) ? data.quotes : [];
-        const quotesChanged =
-          incomingQuotes.length !== quotes.length ||
-          incomingQuotes.some((q, i) => q !== quotes[i]);
-
-        if (incomingQuotes.length > 0 && quotesChanged) {
-          quotes = incomingQuotes;
-          quoteIndex = 0;
-          showQuote();
+        currentSlide = 0;
+        if (slideTimer) clearInterval(slideTimer);
+        if (slideUrls.length > 1) {
+          slideTimer = setInterval(nextSlide, SLIDE_INTERVAL_MS);
         }
-
-        statusEl.textContent = `${incomingImages.length} photo${incomingImages.length === 1 ? '' : 's'} · ${quotes.length} quote${quotes.length === 1 ? '' : 's'} synced`;
-      } catch (err) {
-        console.error('Drive feed error:', err);
-        statusEl.textContent = 'Drive sync unavailable';
       }
-    }
 
-    loadDriveContent();
-    setInterval(loadDriveContent, DRIVE_REFRESH_MS);
-
-    // ----- Precor P82 Native Walkup Bridge -----
-    const isPrecorConsole = (typeof window.precorWalkup !== 'undefined' && window.precorWalkup !== null);
-    let toastTimer = null;
-
-    function showToast(message) {
-      const toast = document.getElementById('toast');
-      toast.textContent = message;
-      toast.classList.add('show');
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
-    }
-
-    function onRequestSignInCompleted(success) {
-      if (success && isPrecorConsole) {
-        window.precorWalkup.complete();
+      function nextSlide() {
+        var nodes = slideshowEl.getElementsByClassName('slide');
+        if (nodes.length < 2) return;
+        nodes[currentSlide].className = 'slide';
+        currentSlide = (currentSlide + 1) % nodes.length;
+        void nodes[currentSlide].offsetWidth;
+        nodes[currentSlide].className = 'slide active';
       }
-    }
 
-    function completeWalkup() {
+      function arraysEqual(a, b) {
+        if (a.length !== b.length) return false;
+        for (var i = 0; i < a.length; i++) {
+          if (a[i] !== b[i]) return false;
+        }
+        return true;
+      }
+
+      function loadDriveContent() {
+        var xhr = new XMLHttpRequest();
+        var url = DRIVE_FEED_URL + '?t=' + new Date().getTime();
+        xhr.open('GET', url, true);
+        xhr.onreadystatechange = function () {
+          if (xhr.readyState === 4) {
+            if (xhr.status >= 200 && xhr.status < 300) {
+              try {
+                var data = JSON.parse(xhr.responseText);
+                var rawImages = data.images || [];
+                var incomingImages = [];
+                for (var i = 0; i < rawImages.length; i++) {
+                  if (rawImages[i] && rawImages[i].url) {
+                    incomingImages.push(rawImages[i].url);
+                  }
+                }
+
+                if (incomingImages.length > 0 && !arraysEqual(incomingImages, slideUrls)) {
+                  slideUrls = incomingImages;
+                  renderSlides();
+                }
+
+                var incomingQuotes = (data.quotes && data.quotes.length) ? data.quotes : [];
+                if (incomingQuotes.length > 0 && !arraysEqual(incomingQuotes, quotes)) {
+                  quotes = incomingQuotes;
+                  quoteIndex = 0;
+                  showQuote();
+                }
+
+                var photoLabel = incomingImages.length === 1 ? ' photo' : ' photos';
+                var quoteLabel = quotes.length === 1 ? ' quote' : ' quotes';
+                statusEl.textContent = incomingImages.length + photoLabel + ' · ' + quotes.length + quoteLabel + ' synced';
+              } catch (err) {
+                statusEl.textContent = 'Drive parse error';
+              }
+            } else {
+              statusEl.textContent = 'Drive sync unavailable';
+            }
+          }
+        };
+        xhr.send();
+      }
+
+      loadDriveContent();
+      setInterval(loadDriveContent, DRIVE_REFRESH_MS);
+
+      // ----- Precor P82 Native Walkup Bridge -----
+      var isPrecorConsole = (typeof window.precorWalkup !== 'undefined' && window.precorWalkup !== null);
+      var toastTimer = null;
+
+      function showToast(message) {
+        var toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.className = 'show';
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.className = '';
+        }, 2500);
+      }
+
+      function onRequestSignInCompleted(success) {
+        if (success && isPrecorConsole) {
+          window.precorWalkup.complete();
+        }
+      }
+
+      function completeWalkup() {
+        if (isPrecorConsole) {
+          window.precorWalkup.complete();
+        } else {
+          showToast('Simulated P82 Bridge -> precorWalkup.complete()');
+        }
+      }
+
       if (isPrecorConsole) {
-        window.precorWalkup.complete();
-      } else {
-        showToast('Simulated P82 Bridge → precorWalkup.complete()');
+        window.precorWalkup.onRequestSignInCompleted = onRequestSignInCompleted;
+        window.precorWalkup.onSignedIn = completeWalkup;
       }
-    }
 
-    // Wire up callbacks expected by the P82 WebView (handles RFID/badge taps too)
-    if (isPrecorConsole) {
-      window.precorWalkup.onRequestSignInCompleted = onRequestSignInCompleted;
-      window.precorWalkup.onSignedIn = completeWalkup;
-    }
-
-    function triggerAction(action) {
-      switch (action) {
-        case 'SIGN IN':
+      window.triggerAction = function (action) {
+        if (action === 'SIGN IN') {
           if (isPrecorConsole) {
             window.precorWalkup.requestSignIn();
           } else {
-            showToast('Simulated P82 Bridge → precorWalkup.requestSignIn()');
+            showToast('Simulated P82 Bridge -> precorWalkup.requestSignIn()');
           }
-          break;
-        case 'QUICKSTART':
-        case 'WORKOUTS':
-        default:
+        } else {
           completeWalkup();
-          break;
-      }
-    }
+        }
+      };
 
-    // Helps Android/WebView :active button styling respond reliably to touch
-    document.addEventListener('touchstart', function(){}, true);
+      // Helps Android/WebView :active button styling respond reliably to touch
+      document.addEventListener('touchstart', function () {}, true);
+    })();
   </script>
 </body>
 </html>
