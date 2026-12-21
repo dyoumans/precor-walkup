@@ -442,15 +442,57 @@
     loadDriveContent();
     setInterval(loadDriveContent, DRIVE_REFRESH_MS);
 
-    // ----- Simulated Precor Bridge Trigger -----
+    // ----- Precor P82 Native Walkup Bridge -----
+    const isPrecorConsole = (typeof window.precorWalkup !== 'undefined' && window.precorWalkup !== null);
     let toastTimer = null;
-    function triggerAction(action) {
+
+    function showToast(message) {
       const toast = document.getElementById('toast');
-      toast.textContent = `Simulated Precor P82 Trigger → ${action}`;
+      toast.textContent = message;
       toast.classList.add('show');
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
     }
+
+    function onRequestSignInCompleted(success) {
+      if (success && isPrecorConsole) {
+        window.precorWalkup.complete();
+      }
+    }
+
+    function completeWalkup() {
+      if (isPrecorConsole) {
+        window.precorWalkup.complete();
+      } else {
+        showToast('Simulated P82 Bridge → precorWalkup.complete()');
+      }
+    }
+
+    // Wire up callbacks expected by the P82 WebView (handles RFID/badge taps too)
+    if (isPrecorConsole) {
+      window.precorWalkup.onRequestSignInCompleted = onRequestSignInCompleted;
+      window.precorWalkup.onSignedIn = completeWalkup;
+    }
+
+    function triggerAction(action) {
+      switch (action) {
+        case 'SIGN IN':
+          if (isPrecorConsole) {
+            window.precorWalkup.requestSignIn();
+          } else {
+            showToast('Simulated P82 Bridge → precorWalkup.requestSignIn()');
+          }
+          break;
+        case 'QUICKSTART':
+        case 'WORKOUTS':
+        default:
+          completeWalkup();
+          break;
+      }
+    }
+
+    // Helps Android/WebView :active button styling respond reliably to touch
+    document.addEventListener('touchstart', function(){}, true);
   </script>
 </body>
 </html>
