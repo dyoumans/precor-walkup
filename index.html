@@ -386,4 +386,71 @@
 
     function renderSlides() {
       slideshowEl.innerHTML = '';
-      if (slideUrls.length === 0) return
+      if (slideUrls.length === 0) return;
+
+      slideUrls.forEach((url, idx) => {
+        const div = document.createElement('div');
+        div.className = idx === 0 ? 'slide active' : 'slide';
+        div.style.backgroundImage = `url("${url}")`;
+        slideshowEl.appendChild(div);
+      });
+
+      currentSlide = 0;
+      if (slideTimer) clearInterval(slideTimer);
+      if (slideUrls.length > 1) {
+        slideTimer = setInterval(nextSlide, SLIDE_INTERVAL_MS);
+      }
+    }
+
+    function nextSlide() {
+      const nodes = slideshowEl.querySelectorAll('.slide');
+      if (nodes.length < 2) return;
+      nodes[currentSlide].classList.remove('active');
+      currentSlide = (currentSlide + 1) % nodes.length;
+      void nodes[currentSlide].offsetWidth;
+      nodes[currentSlide].classList.add('active');
+    }
+
+    async function loadDriveContent() {
+      try {
+        const res = await fetch(`${DRIVE_FEED_URL}?t=${Date.now()}`, { cache: 'no-store' });
+        const data = await res.json();
+        const incomingImages = (data.images || []).map(img => img.url).filter(Boolean);
+
+        const changed =
+          incomingImages.length !== slideUrls.length ||
+          incomingImages.some((u, i) => u !== slideUrls[i]);
+
+        if (incomingImages.length > 0 && changed) {
+          slideUrls = incomingImages;
+          renderSlides();
+        }
+
+        if (Array.isArray(data.quotes) && data.quotes.length > 0) {
+          quotes = data.quotes;
+          quoteIndex = 0;
+          showQuote();
+        }
+
+        statusEl.textContent = `${incomingImages.length} photo${incomingImages.length === 1 ? '' : 's'} · ${quotes.length} quote${quotes.length === 1 ? '' : 's'} synced`;
+      } catch (err) {
+        console.error('Drive feed error:', err);
+        statusEl.textContent = 'Drive sync unavailable';
+      }
+    }
+
+    loadDriveContent();
+    setInterval(loadDriveContent, DRIVE_REFRESH_MS);
+
+    // ----- Simulated Precor Bridge Trigger -----
+    let toastTimer = null;
+    function triggerAction(action) {
+      const toast = document.getElementById('toast');
+      toast.textContent = `Simulated Precor P82 Trigger → ${action}`;
+      toast.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+  </script>
+</body>
+</html>
