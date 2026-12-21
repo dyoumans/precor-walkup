@@ -492,7 +492,8 @@
                 statusEl.textContent = 'Drive parse error';
               }
             } else {
-              statusEl.textContent = 'Drive sync unavailable';
+              //statusEl.textContent = 'Drive sync unavailable';
+			  statusEl.textContent = 'Drive sync error (HTTP ' + xhr.status + ')';
             }
           }
         };
