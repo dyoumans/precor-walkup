@@ -297,7 +297,7 @@
     const LAT = 41.4828;
     const LON = -93.7602;
 
-    // Offline fallback until Drive quotes load
+    // Empty until Drive quotes load so no hardcoded quote flashes on startup
     let quotes = [];
 
     const WEATHER_CODES = {
@@ -424,8 +424,13 @@
           renderSlides();
         }
 
-        if (Array.isArray(data.quotes) && data.quotes.length > 0) {
-          quotes = data.quotes;
+        const incomingQuotes = Array.isArray(data.quotes) ? data.quotes : [];
+        const quotesChanged =
+          incomingQuotes.length !== quotes.length ||
+          incomingQuotes.some((q, i) => q !== quotes[i]);
+
+        if (incomingQuotes.length > 0 && quotesChanged) {
+          quotes = incomingQuotes;
           quoteIndex = 0;
           showQuote();
         }
