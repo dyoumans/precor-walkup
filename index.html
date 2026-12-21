@@ -414,7 +414,7 @@
       }
       setInterval(showQuote, 20000);
 
-      // ----- Dynamic Google Drive Slideshow & Quotes -----
+      // ----- Dynamic Google Drive Slideshow & Quotes (JSONP) -----
       var slideUrls = [];
       var currentSlide = 0;
       var slideTimer = null;
@@ -456,48 +456,50 @@
         return true;
       }
 
-      function loadDriveContent() {
-        var xhr = new XMLHttpRequest();
-        var url = DRIVE_FEED_URL + '?t=' + new Date().getTime();
-        xhr.open('GET', url, true);
-        xhr.onreadystatechange = function () {
-          if (xhr.readyState === 4) {
-            if (xhr.status >= 200 && xhr.status < 300) {
-              try {
-                var data = JSON.parse(xhr.responseText);
-                var rawImages = data.images || [];
-                var incomingImages = [];
-                for (var i = 0; i < rawImages.length; i++) {
-                  if (rawImages[i] && rawImages[i].url) {
-                    incomingImages.push(rawImages[i].url);
-                  }
-                }
-
-                if (incomingImages.length > 0 && !arraysEqual(incomingImages, slideUrls)) {
-                  slideUrls = incomingImages;
-                  renderSlides();
-                }
-
-                var incomingQuotes = (data.quotes && data.quotes.length) ? data.quotes : [];
-                if (incomingQuotes.length > 0 && !arraysEqual(incomingQuotes, quotes)) {
-                  quotes = incomingQuotes;
-                  quoteIndex = 0;
-                  showQuote();
-                }
-
-                var photoLabel = incomingImages.length === 1 ? ' photo' : ' photos';
-                var quoteLabel = quotes.length === 1 ? ' quote' : ' quotes';
-                statusEl.textContent = incomingImages.length + photoLabel + ' · ' + quotes.length + quoteLabel + ' synced';
-              } catch (err) {
-                statusEl.textContent = 'Drive parse error';
-              }
-            } else {
-              //statusEl.textContent = 'Drive sync unavailable';
-			  statusEl.textContent = 'Drive sync error (HTTP ' + xhr.status + ')';
+      window.handleDriveFeed = function (data) {
+        try {
+          var rawImages = (data && data.images) ? data.images : [];
+          var incomingImages = [];
+          for (var i = 0; i < rawImages.length; i++) {
+            if (rawImages[i] && rawImages[i].url) {
+              incomingImages.push(rawImages[i].url);
             }
           }
+
+          if (incomingImages.length > 0 && !arraysEqual(incomingImages, slideUrls)) {
+            slideUrls = incomingImages;
+            renderSlides();
+          }
+
+          var incomingQuotes = (data && data.quotes && data.quotes.length) ? data.quotes : [];
+          if (incomingQuotes.length > 0 && !arraysEqual(incomingQuotes, quotes)) {
+            quotes = incomingQuotes;
+            quoteIndex = 0;
+            showQuote();
+          }
+
+          var photoLabel = incomingImages.length === 1 ? ' photo' : ' photos';
+          var quoteLabel = quotes.length === 1 ? ' quote' : ' quotes';
+          statusEl.textContent = incomingImages.length + photoLabel + ' · ' + quotes.length + quoteLabel + ' synced';
+        } catch (err) {
+          statusEl.textContent = 'Drive parse error';
+        }
+      };
+
+      function loadDriveContent() {
+        var oldScript = document.getElementById('driveJsonpScript');
+        if (oldScript && oldScript.parentNode) {
+          oldScript.parentNode.removeChild(oldScript);
+        }
+
+        var script = document.createElement('script');
+        script.id = 'driveJsonpScript';
+        script.type = 'text/javascript';
+        script.src = DRIVE_FEED_URL + '?callback=handleDriveFeed&t=' + new Date().getTime();
+        script.onerror = function () {
+          statusEl.textContent = 'Drive JSONP blocked';
         };
-        xhr.send();
+        document.body.appendChild(script);
       }
 
       loadDriveContent();
